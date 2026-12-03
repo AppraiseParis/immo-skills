@@ -1,0 +1,25 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Marketplace lisible
+        run: |
+          python3 - <<'PY'
+          import json
+          m = json.load(open(".claude-plugin/marketplace.json"))
+          assert m["name"] and m["owner"]["name"] and m["plugins"]
+          for p in m["plugins"]:
+              assert p["name"] and p["source"]["source"] == "github" and p["source"]["repo"].startswith("AppraiseParis/"), p
+          print(len(m["plugins"]), "plugins")
+          PY
+      - name: Syntaxe des scripts
+        run: |
+          bash -n installer.sh
+          pwsh -NoProfile -Command "[System.Management.Automation.Language.Parser]::ParseFile('installer.ps1', [ref]\$null, [ref]\$e) | Out-Null; if (\$e) { \$e; exit 1 }"
