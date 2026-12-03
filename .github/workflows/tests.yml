@@ -22,4 +22,4 @@ jobs:
       - name: Syntaxe des scripts
         run: |
           bash -n installer.sh
-          pwsh -NoProfile -Command "[System.Management.Automation.Language.Parser]::ParseFile('installer.ps1', [ref]\$null, [ref]\$e) | Out-Null; if (\$e) { \$e; exit 1 }"
+          pwsh -NoProfile -Command "\$t = \$null; \$e = \$null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'installer.ps1'), [ref]\$t, [ref]\$e) | Out-Null; if (\$e) { \$e; exit 1 }; 'installer.ps1 : syntaxe correcte'"
