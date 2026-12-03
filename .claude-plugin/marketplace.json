@@ -1,0 +1,37 @@
+{
+  "name": "immo-skills",
+  "description": "Skills immobiliers d'Appraise Paris : rentabilité locative, avis de valeur, expertise en valeur vénale.",
+  "owner": {
+    "name": "Anthony Aouate, Appraise Paris",
+    "url": "https://www.appraiseparis.com"
+  },
+  "plugins": [
+    {
+      "name": "renta",
+      "source": {
+        "source": "github",
+        "repo": "AppraiseParis/renta-skill"
+      },
+      "description": "Rentabilité d'un investissement locatif pour un particulier : rendement, impôt, revente, TRI.",
+      "category": "immobilier"
+    },
+    {
+      "name": "avm",
+      "source": {
+        "source": "github",
+        "repo": "AppraiseParis/avm-skill"
+      },
+      "description": "Avis de valeur d'un appartement ou d'une maison, pour agents et mandataires.",
+      "category": "immobilier"
+    },
+    {
+      "name": "expertisia",
+      "source": {
+        "source": "github",
+        "repo": "AppraiseParis/expertisia-skill"
+      },
+      "description": "Expertise en valeur vénale, onze types de biens, pour experts, notaires et fiscalistes.",
+      "category": "immobilier"
+    }
+  ]
+}
