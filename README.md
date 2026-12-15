@@ -16,7 +16,21 @@ Chaque dépôt a son README, son avertissement et ses tests.
 
 ## Installation
 
-Les dépôts sont privés : il faut y avoir accès et que `git` sache s'identifier sur GitHub (`gh auth login` puis `gh auth setup-git`).
+**En une ligne de commande** (macOS, Linux), les trois skills copiés dans `~/.claude/skills/` :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.sh | bash
+```
+
+Pour un seul skill, nommez-le : `… | bash -s -- expertisia` (ou `renta`, `avm`).
+
+Sous Windows, dans PowerShell :
+
+```powershell
+irm https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.ps1 | iex
+```
+
+Aucun compte GitHub n'est nécessaire. Avec `git`, les dépôts sont clonés dans `~/.claude/immo-skills-src/` ; sans `git`, leur archive est téléchargée. Relancée, la commande met tout à jour sans effacer vos fichiers propres (barème, modèle de rapport, marque, sources).
 
 **Claude Code, par la marketplace de plugins.** Dans une session :
 
@@ -27,21 +41,7 @@ Les dépôts sont privés : il faut y avoir accès et que `git` sache s'identifi
 /plugin install expertisia@immo-skills
 ```
 
-Installez seulement ceux dont vous avez besoin. `/plugin marketplace update immo-skills` récupère les nouvelles versions.
-
-**Claude Code, les trois skills en une commande**, copiés dans `~/.claude/skills/` (macOS, Linux) :
-
-```bash
-gh api repos/AppraiseParis/immo-skills/contents/installer.sh -H "Accept: application/vnd.github.raw" | bash
-```
-
-Sous Windows, dans PowerShell :
-
-```powershell
-gh api repos/AppraiseParis/immo-skills/contents/installer.ps1 -H "Accept: application/vnd.github.raw" | Out-String | Invoke-Expression
-```
-
-Le script clone les trois dépôts dans `~/.claude/immo-skills-src/`, puis copie chaque skill dans `~/.claude/skills/`. Relancé, il met tout à jour. Il n'efface rien : vos fichiers propres (barème, modèle de rapport, marque, sources) restent en place. Choisissez une seule des deux méthodes pour éviter d'avoir chaque skill en double.
+`/plugin marketplace update immo-skills` récupère les nouvelles versions. Choisissez une seule des deux méthodes pour éviter d'avoir chaque skill en double.
 
 **Claude (application web ou de bureau) et ChatGPT.** Ces plateformes n'ont pas d'installation en une commande. Téléchargez le zip de chaque skill dans la dernière release de son dépôt, puis ajoutez-le dans Réglages, Capacités, Skills. ChatGPT lit le même format `SKILL.md` et importe le même `.zip`.
 
