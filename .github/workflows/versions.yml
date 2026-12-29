@@ -1,0 +1,23 @@
+name: Versions
+# Une fois par jour, reporte ici les nouvelles versions des trois skills (voir outils/versions.py).
+# Aucun secret : les dépôts sont publics. Rien n'est écrit quand rien n'a changé.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: versions
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 outils/versions.py
+      - run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Nouvelles versions des skills"
+          git push
