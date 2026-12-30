@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Installe ou met à jour les skills immobiliers d'Appraise Paris (renta, avm, expertisia)
-# dans ~/.claude/skills/.
+# comme plugins Claude Code, qui se mettent ensuite à jour seuls ; à défaut, en copie dans
+# ~/.claude/skills/ (Claude Code absent, copie déjà en place, ou option --copie).
 #
 #   curl -fsSL https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/AppraiseParis/immo-skills/main/installer.sh | bash -s -- expertisia
 #
 # Sans argument, les trois skills ; sinon seulement ceux nommés (renta, avm, expertisia).
+# En mode plugin, la mise à jour automatique de la marketplace immo-skills est activée dans
+# ~/.claude/settings.json ; --sans-maj-auto l'évite.
 # Les dépôts sont publics : ni compte GitHub ni `gh` ne sont nécessaires. Avec `git`, ils sont
 # clonés une fois dans ~/.claude/immo-skills-src/ puis mis à jour ; sans `git`, l'archive de la
 # branche principale est téléchargée. La copie n'efface rien : vos fichiers propres
@@ -41,11 +44,65 @@ echec() { printf '%s✗ %s%s\n' "$ROUGE" "$1" "$R" >&2; exit 1; }
 
 banniere
 
-SKILLS=("$@")
+COPIE=; MAJ_AUTO=1; SKILLS=()
+for a in "$@"; do
+  case "$a" in
+    --copie) COPIE=1 ;;
+    --sans-maj-auto) MAJ_AUTO= ;;
+    *) SKILLS+=("$a") ;;
+  esac
+done
 [ ${#SKILLS[@]} -eq 0 ] && SKILLS=(renta avm expertisia)
 for n in "${SKILLS[@]}"; do
   case "$n" in renta|avm|expertisia) ;; *) echec "Skill inconnu : « $n » (renta, avm ou expertisia)." ;; esac
 done
+
+# Active autoUpdate sur la marketplace, sans toucher au reste du fichier de réglages.
+activer_maj_auto() {
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 - "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" 2>/dev/null <<'PY'
+import json, os, sys
+p = os.path.realpath(sys.argv[1])
+with open(p, encoding="utf-8") as f:
+    d = json.load(f)
+m = d["extraKnownMarketplaces"]["immo-skills"]
+if m.get("autoUpdate") is not True:
+    m["autoUpdate"] = True
+    t = p + ".immo-skills"
+    with open(t, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    os.chmod(t, os.stat(p).st_mode & 0o777)
+    os.replace(t, p)
+PY
+}
+
+# Une copie déjà en place reste une copie : l'installer aussi en plugin la mettrait en double.
+for n in "${SKILLS[@]}"; do
+  if [ -z "$COPIE" ] && [ -d "$DEST/$n" ]; then
+    COPIE=1
+    ANCIENNE=1
+  fi
+done
+
+if [ -z "$COPIE" ] && [ -z "${CLAUDE_SKILLS_DIR:-}" ] && command -v claude >/dev/null 2>&1 \
+   && claude plugin marketplace add "$ORG/immo-skills" </dev/null >/dev/null 2>&1; then
+  claude plugin marketplace update immo-skills </dev/null >/dev/null 2>&1 || true
+  for n in "${SKILLS[@]}"; do
+    printf '  %s→%s %s%-11s%s ' "$OR" "$R" "$B" "$n" "$R"
+    claude plugin install "$n@immo-skills" </dev/null >/dev/null 2>&1 || echec "installation du plugin $n impossible. Essayez avec --copie."
+    claude plugin update "$n@immo-skills" </dev/null >/dev/null 2>&1 || true
+    printf '%s✓%s %splugin %s@immo-skills%s\n' "$VERT" "$R" "$D" "$n" "$R"
+  done
+  printf '\n  %sC'"'"'est installé.%s Ouvrez une nouvelle session Claude Code et demandez, par exemple :\n' "$VERT$B" "$R"
+  printf '  %s« Estime le 10 rue Oberkampf, 75011 Paris, 45 m², 3e étage »%s\n\n' "$D" "$R"
+  if [ -n "$MAJ_AUTO" ] && activer_maj_auto; then
+    printf '  Mise à jour : automatique. Pour la couper : /plugin, onglet Marketplaces, immo-skills.\n\n'
+  else
+    printf '  Mise à jour automatique : /plugin, onglet Marketplaces, immo-skills, activez-la.\n\n'
+  fi
+  exit 0
+fi
 
 mkdir -p "$SRC" "$DEST"
 for n in "${SKILLS[@]}"; do
@@ -70,4 +127,8 @@ done
 printf '\n  %sC'"'"'est installé.%s Ouvrez Claude Code et demandez, par exemple :\n' "$VERT$B" "$R"
 printf '  %s« Estime le 10 rue Oberkampf, 75011 Paris, 45 m², 3e étage »%s\n\n' "$D" "$R"
 printf '  Pour lancer les calculs hors de l'"'"'assistant : %spip install -r "%s/<skill>/requirements.txt"%s\n' "$D" "$DEST" "$R"
-printf '  Mise à jour : relancez la même commande.\n\n'
+printf '  Mise à jour : relancez la même commande.\n'
+if [ -n "${ANCIENNE:-}" ] && command -v claude >/dev/null 2>&1; then
+  printf '  Pour passer aux mises à jour automatiques : déplacez vos copies hors de %s,\n  puis relancez la commande.\n' "$DEST"
+fi
+printf '\n'
