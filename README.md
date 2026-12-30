@@ -90,9 +90,9 @@ Votre profil (`marque.yaml`), vos sources (`mes-sources.yaml`) et vos modèles d
 <!--VERSIONS:DEBUT-->
 | Skill | Version | Date |
 |---|---|---|
-| renta | [1.6.0](https://github.com/AppraiseParis/renta-skill/releases/tag/v1.6.0) | 28/12/2026 |
-| avm | [1.4.0](https://github.com/AppraiseParis/avm-skill/releases/tag/v1.4.0) | 28/12/2026 |
-| expertisia | [1.5.0](https://github.com/AppraiseParis/expertisia-skill/releases/tag/v1.5.0) | 28/12/2026 |
+| renta | [1.6.1](https://github.com/AppraiseParis/renta-skill/releases/tag/v1.6.1) | 29/12/2026 |
+| avm | [1.4.1](https://github.com/AppraiseParis/avm-skill/releases/tag/v1.4.1) | 29/12/2026 |
+| expertisia | [1.5.1](https://github.com/AppraiseParis/expertisia-skill/releases/tag/v1.5.1) | 29/12/2026 |
 <!--VERSIONS:FIN-->
 
 ## Auteur
